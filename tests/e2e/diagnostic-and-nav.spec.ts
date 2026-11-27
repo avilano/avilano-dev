@@ -135,4 +135,59 @@ test.describe('Diagnostic flow, FAQ navigation, and Products CTA', () => {
     await expect(ctaLink).toBeVisible();
     await expect(ctaLink).toHaveAttribute('href', '/#book-call');
   });
+
+  test('/products checkout buttons avoid crawler-followable links and open Polar on click', async ({
+    page,
+    context,
+  }) => {
+    await context.route('https://buy.polar.sh/**', async (route) => {
+      await route.fulfill({ status: 200, contentType: 'text/html', body: '<html><body>Polar Checkout</body></html>' });
+    });
+
+    await page.goto('/products');
+
+    // No direct <a href*="buy.polar.sh"> links that crawlers would follow on GET
+    await expect(page.locator('a[href*="buy.polar.sh"]')).toHaveCount(0);
+
+    const checkoutButtons = page.locator('button[data-polar-checkout]');
+    await expect(checkoutButtons).toHaveCount(6);
+
+    const bundleButton = page.getByRole('button', { name: /Get All 5 Kits/i });
+    const bundleUrl = await bundleButton.getAttribute('data-polar-checkout');
+    expect(bundleUrl).toMatch(/^https:\/\/buy\.polar\.sh\/polar_cl_/);
+
+    const popupPromise = page.waitForEvent('popup');
+    await bundleButton.click();
+    const popup = await popupPromise;
+    await popup.waitForLoadState('domcontentloaded');
+    expect(popup.url()).toBe(bundleUrl);
+    await expect(page).toHaveURL(/\/products$/);
+    await popup.close();
+  });
+
+  test('blog post ProductCta opens Polar checkout on click without crawler-followable links', async ({
+    page,
+    context,
+  }) => {
+    await context.route('https://buy.polar.sh/**', async (route) => {
+      await route.fulfill({ status: 200, contentType: 'text/html', body: '<html><body>Polar Checkout</body></html>' });
+    });
+
+    await page.goto('/blog/cursor-rules-for-deterministic-playwright-tests');
+
+    await expect(page.locator('a[href*="buy.polar.sh"]')).toHaveCount(0);
+
+    const ctaButton = page.locator('aside[aria-label="Recommended Digital Kit"] button[data-polar-checkout]');
+    await expect(ctaButton).toBeVisible();
+    const expectedUrl = await ctaButton.getAttribute('data-polar-checkout');
+    expect(expectedUrl).toMatch(/^https:\/\/buy\.polar\.sh\/polar_cl_/);
+
+    const popupPromise = page.waitForEvent('popup');
+    await ctaButton.click();
+    const popup = await popupPromise;
+    await popup.waitForLoadState('domcontentloaded');
+    expect(popup.url()).toBe(expectedUrl);
+    await expect(page).toHaveURL(/\/blog\/cursor-rules-for-deterministic-playwright-tests$/);
+    await popup.close();
+  });
 });

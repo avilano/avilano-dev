@@ -191,5 +191,20 @@ const defaultGraph = {
         }
       })();
     </script>
+
+    <!-- Open Polar checkout only on real user click so crawlers do not instantiate empty checkout sessions -->
+    <script is:inline>
+      document.addEventListener('click', (event) => {
+        const trigger = event.target instanceof Element ? event.target.closest('[data-polar-checkout]') : null;
+        if (!trigger) return;
+        const url = trigger.getAttribute('data-polar-checkout');
+        if (!url) return;
+        const link = document.createElement('a');
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.click();
+      });
+    </script>
   </body>
 </html>

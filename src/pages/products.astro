@@ -79,14 +79,13 @@ const sampleExcerpt = `// .cursor/rules/playwright-determinism.mdc (Excerpt from
             <span class="text-base font-mono text-slate-400 line-through">${ALL_ACCESS_BUNDLE.compareAtPrice}</span>
           </div>
           <p class="text-xs font-mono text-slate-400">One-time purchase · Instant .zip</p>
-          <a
-            href={ALL_ACCESS_BUNDLE.checkoutUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="w-full lg:w-auto px-6 py-3.5 rounded-md text-sm font-bold text-dark-900 bg-white hover:bg-slate-100 transition-colors text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+          <button
+            type="button"
+            data-polar-checkout={ALL_ACCESS_BUNDLE.checkoutUrl}
+            class="w-full lg:w-auto px-6 py-3.5 rounded-md text-sm font-bold text-dark-900 bg-white hover:bg-slate-100 transition-colors text-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
           >
             Get All 5 Kits (${ALL_ACCESS_BUNDLE.price})
-          </a>
+          </button>
           <!-- Polar.sh Secure Checkout Badge (R7) -->
           <div class="flex items-center gap-2 text-[11px] font-mono text-slate-400 pt-1">
             <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -143,14 +142,13 @@ const sampleExcerpt = `// .cursor/rules/playwright-determinism.mdc (Excerpt from
                 <span class="text-2xl font-extrabold text-zinc-950 font-mono">${product.price}</span>
                 <span class="ml-1.5 text-xs font-mono text-zinc-600">USD</span>
               </div>
-              <a
-                href={product.checkoutUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="px-5 py-2.5 rounded-md text-xs font-semibold text-white bg-zinc-950 hover:bg-zinc-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+              <button
+                type="button"
+                data-polar-checkout={product.checkoutUrl}
+                class="px-5 py-2.5 rounded-md text-xs font-semibold text-white bg-zinc-950 hover:bg-zinc-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
               >
                 Buy Now
-              </a>
+              </button>
             </div>
           </article>
         ))}
